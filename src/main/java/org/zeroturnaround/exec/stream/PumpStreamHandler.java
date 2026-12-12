@@ -210,6 +210,11 @@ public class PumpStreamHandler implements ExecuteStreamHandler {
 
   /**
    * Stop pumping the streams.
+   * If the caller is interrupted while waiting for a pump, its interrupt status is preserved
+   * and the remaining pumps are interrupted without waiting for them to drain. Output may be
+   * incomplete and a pump that ignores interruption may still be writing when this method returns.
+   * Interrupting a write to a destination backed by an {@link java.nio.channels.InterruptibleChannel}
+   * can close that channel.
    */
   public void stop() {
     if (inputThread != null) {
@@ -224,7 +229,7 @@ public class PumpStreamHandler implements ExecuteStreamHandler {
         inputThread = null;
       }
       catch (InterruptedException e) {
-        // ignore
+        Thread.currentThread().interrupt();
       }
     }
 
@@ -235,7 +240,9 @@ public class PumpStreamHandler implements ExecuteStreamHandler {
         outputThread = null;
       }
       catch (InterruptedException e) {
-        // ignore
+        log.warn("Interrupted while joining output thread {}, output may be incomplete", outputThread);
+        outputThread.interrupt();
+        Thread.currentThread().interrupt();
       }
     }
 
@@ -246,7 +253,9 @@ public class PumpStreamHandler implements ExecuteStreamHandler {
         errorThread = null;
       }
       catch (InterruptedException e) {
-        // ignore
+        log.warn("Interrupted while joining error thread {}, output may be incomplete", errorThread);
+        errorThread.interrupt();
+        Thread.currentThread().interrupt();
       }
     }
 

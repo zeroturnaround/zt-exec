@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- When interrupted while waiting for a stream pump, `PumpStreamHandler.stop()` interrupts the remaining pumps and preserves the caller's interrupt status. It can return before all output is copied ([#60](https://github.com/zeroturnaround/zt-exec/issues/60)).
 - The pump threads are named `zt-exec-stdout-N`, `zt-exec-stderr-N` and `zt-exec-stdin-N` instead of keeping the `Thread-N` names assigned by the JVM.
 
 ### Fixed
