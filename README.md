@@ -127,8 +127,8 @@ String output = new ProcessExecutor().command("java", "-version")
 
 <hr/>
 
-* Pumping the stderr to a logger
-* Returning the output as UTF8 String
+* Logging stderr separately with `redirectError`
+* Returning stdout as a UTF-8 string (empty here because `java -version` writes to stderr even on success)
 
 ```java
 String output = new ProcessExecutor().command("java", "-version")
